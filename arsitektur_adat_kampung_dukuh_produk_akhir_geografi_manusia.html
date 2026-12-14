@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arsitektur Adat Kampung Dukuh — Adaptasi Topografi Lereng & Mitigasi Bencana</title>
+
+  <!-- Google Fonts: Merriweather (Judul) & Plus Jakarta Sans (Isi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#1B4332',
+            moss: '#2D6A4F',
+            sage: '#52796F',
+            bamboo: '#C89B63',
+            wood: '#A47148',
+            parchment: '#FAF8F3',
+            paper: '#F2EDE2',
+            ink: '#1F2937'
+          },
+          fontFamily: {
+            serif: ['Merriweather', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pola latar belakang garis kontur topografi halus */
+    .topo-bg {
+      background-color: #FAF8F3;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg fill='none' stroke='%231B4332' stroke-opacity='0.06' stroke-width='1.2'%3E%3Cpath d='M-50 80 C 60 20, 140 140, 260 70 C 340 20, 410 90, 450 60'/%3E%3Cpath d='M-50 130 C 70 70, 160 190, 270 120 C 350 70, 400 140, 450 110'/%3E%3Cpath d='M-50 185 C 80 125, 175 245, 285 175 C 365 125, 415 195, 450 165'/%3E%3Cpath d='M-50 245 C 90 195, 185 305, 295 235 C 375 185, 420 255, 450 225'/%3E%3Cpath d='M-50 310 C 100 260, 195 360, 305 295 C 385 250, 425 310, 450 290'/%3E%3Cpath d='M-50 370 C 110 325, 205 415, 315 355 C 395 310, 430 370, 450 350'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Animasi denyut halus untuk hotspot anatomi rumah */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .hotspot-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Kustomisasi range slider */
+    input[type="range"] {
+      accent-color: #1B4332;
+    }
+
+    /* Transisi halus pada elemen SVG interaktif */
+    .zone-interactive {
+      transition: filter 0.25s ease, opacity 0.25s ease;
+      cursor: pointer;
+    }
+    .zone-interactive:hover {
+      filter: brightness(1.08);
+    }
+  </style>
+</head>
+<body class="topo-bg text-ink font-sans antialiased selection:bg-bamboo/30 selection:text-forest">
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-50 bg-parchment/90 backdrop-blur-md border-b border-forest/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Logo -->
+        <a href="#beranda" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-forest text-parchment flex items-center justify-center shadow-sm group-hover:bg-moss transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M3 21h18" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block font-serif font-bold text-sm sm:text-base text-forest">Kampung Dukuh</span>
+            <span class="block text-[11px] font-medium text-sage tracking-wide uppercase">SPIG UPI · Geografi Manusia</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+          <a href="#beranda" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Beranda</a>
+          <a href="#zonasi" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Zonasi Lereng</a>
+          <a href="#anatomi" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Anatomi Rumah</a>
+          <a href="#simulasi" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Simulasi Longsor</a>
+          <a href="#kontur" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Pola Kontur</a>
+          <a href="#simpulan" class="px-3 py-2 rounded-lg text-ink/80 hover:text-forest hover:bg-forest/5 transition">Simpulan</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-lg text-forest hover:bg-forest/10 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-forest/10 bg-parchment px-4 py-3 space-y-1 text-sm font-medium">
+      <a href="#beranda" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Beranda</a>
+      <a href="#zonasi" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Zonasi Lereng</a>
+      <a href="#anatomi" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Anatomi Rumah</a>
+      <a href="#simulasi" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Simulasi Longsor</a>
+      <a href="#kontur" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Pola Kontur</a>
+      <a href="#simpulan" class="mobile-link block px-3 py-2.5 rounded-lg text-ink/80 hover:bg-forest/5 hover:text-forest">Simpulan</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="beranda" class="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto text-center">
+          <!-- Badge Lokasi -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-forest/10 border border-forest/15 text-forest text-xs sm:text-sm font-semibold mb-6">
+            <svg class="w-4 h-4 text-wood shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Desa Ciroyom, Kec. Cikelet, Kab. Garut, Jawa Barat</span>
+          </div>
+
+          <!-- Judul Utama -->
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-forest leading-tight tracking-tight mb-6">
+            Arsitektur Adat Kampung Dukuh: Adaptasi Topografi Lereng &amp; Mitigasi Bencana
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink/75 max-w-2xl mx-auto leading-relaxed mb-8">
+            Kajian visual-geospasial mengenai bagaimana kearifan lokal, pola permukiman berundak sejajar kontur, dan pemilihan material alami masyarakat adat Kampung Dukuh berfungsi sebagai rekayasa spasial tradisional untuk menjaga kestabilan lereng.
+          </p>
+
+          <!-- Kotak Sorotan Rumusan Masalah No. 2 -->
+          <div class="bg-white/90 backdrop-blur-sm border-l-4 border-wood rounded-2xl shadow-md p-6 sm:p-7 text-left max-w-3xl mx-auto mb-9">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-wood mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Fokus Produk Akhir · Rumusan Masalah Nomor 2</span>
+            </div>
+            <p class="font-serif italic text-base sm:text-lg text-forest leading-relaxed">
+              &ldquo;Mengapa pola permukiman dan pemilihan material bangunan masyarakat Kampung Dukuh dapat dipahami sebagai bentuk adaptasi terhadap topografi lereng dan mitigasi bencana lingkungan?&rdquo;
+            </p>
+          </div>
+
+          <!-- Tombol CTA -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <a href="#anatomi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-forest text-parchment font-semibold text-sm sm:text-base shadow-md hover:bg-moss transition">
+              <span>Jelajahi Anatomi Rumah</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+            <a href="#simulasi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-forest border border-forest/20 font-semibold text-sm sm:text-base shadow-sm hover:bg-paper transition">
+              <span>Coba Simulasi Lereng</span>
+              <svg class="w-4 h-4 text-wood" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 1: ZONASI VERTIKAL ==================== -->
+    <section id="zonasi" class="py-16 sm:py-20 border-t border-forest/10 bg-paper/50">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-wood">Bagian 01 · Konteks Topografi &amp; Tata Ruang</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2 mb-3">
+            Zonasi Vertikal Bukit Kampung Dukuh
+          </h2>
+          <p class="text-ink/75 text-sm sm:text-base leading-relaxed">
+            Berada di perbukitan selatan Garut dengan lereng curam dan curah hujan tinggi, masyarakat adat membagi ruang secara vertikal berdasarkan tingkat kesakralan dan fungsi ekologis. <strong>Klik salah satu zona pada penampang bukit</strong> untuk melihat perannya.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- SVG Penampang Melintang Bukit -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-forest/10 shadow-sm p-4 sm:p-6">
+            <div class="flex items-center justify-between text-xs text-sage font-medium mb-3">
+              <span>Penampang Melintang (Skematis)</span>
+              <span>Klik zona untuk detail</span>
+            </div>
+
+            <svg viewBox="0 0 640 340" class="w-full h-auto rounded-xl bg-gradient-to-b from-sky-50 to-parchment" role="img" aria-label="Penampang melintang 3 zona vertikal Kampung Dukuh">
+              <!-- Awan & Hujan halus -->
+              <g opacity="0.6" fill="#CBD5E1">
+                <ellipse cx="110" cy="42" rx="34" ry="14" />
+                <ellipse cx="135" cy="38" rx="24" ry="12" />
+                <ellipse cx="480" cy="52" rx="38" ry="13" />
+              </g>
+
+              <!-- ZONA 1: HULU / SAKRAL -->
+              <g id="zoneBtn-hulu" class="zone-interactive" data-zone="hulu">
+                <path d="M0,340 L0,115 Q90,95 160,130 L235,172 L235,340 Z" fill="#1B4332" opacity="0.92" />
+                <!-- Pohon-pohon Hutan Larangan -->
+                <g fill="#2D6A4F">
+                  <polygon points="45,112 28,142 62,142" />
+                  <polygon points="85,96 66,132 104,132" />
+                  <polygon points="128,104 108,140 148,140" />
+                  <polygon points="170,122 152,155 188,155" />
+                  <polygon points="205,142 188,172 222,172" />
+                </g>
+                <rect x="24" y="210" width="176" height="46" rx="8" fill="#FAF8F3" fill-opacity="0.92" />
+                <text x="112" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#1B4332">1. ZONA HULU (SAKRAL)</text>
+                <text x="112" y="246" text-anchor="middle" font-size="10" fill="#52796F">Hutan Larangan / Resapan</text>
+              </g>
+
+              <!-- ZONA 2: TENGAH / TRANSISI (PERMUKIMAN) -->
+              <g id="zoneBtn-tengah" class="zone-interactive" data-zone="tengah">
+                <path d="M235,340 L235,172 L435,245 L435,340 Z" fill="#A47148" opacity="0.88" />
+                <!-- Deretan Rumah Panggung Berundak -->
+                <g stroke="#1B4332" stroke-width="1.5">
+                  <!-- Rumah 1 -->
+                  <line x1="262" y1="184" x2="262" y2="195" />
+                  <line x1="292" y1="194" x2="292" y2="205" />
+                  <rect x="258" y="168" width="38" height="17" fill="#FAF8F3" />
+                  <polygon points="253,168 277,154 301,168" fill="#3B2F2F" />
+                  <!-- Rumah 2 -->
+                  <line x1="318" y1="205" x2="318" y2="216" />
+                  <line x1="348" y1="215" x2="348" y2="226" />
+                  <rect x="314" y="189" width="38" height="17" fill="#FAF8F3" />
+                  <polygon points="309,189 333,175 357,189" fill="#3B2F2F" />
+                  <!-- Rumah 3 -->
+                  <line x1="374" y1="226" x2="374" y2="237" />
+                  <line x1="404" y1="236" x2="404" y2="247" />
+                  <rect x="370" y="210" width="38" height="17" fill="#FAF8F3" />
+                  <polygon points="365,210 389,196 413,210" fill="#3B2F2F" />
+                </g>
+                <rect x="252" y="265" width="168" height="46" rx="8" fill="#FAF8F3" fill-opacity="0.94" />
+                <text x="336" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#1B4332">2. ZONA TENGAH</text>
+                <text x="336" y="301" text-anchor="middle" font-size="10" fill="#A47148">Permukiman (Palemburan)</text>
+              </g>
+
+              <!-- ZONA 3: HILIR / PROFAN (PERTANIAN & SUNGAI) -->
+              <g id="zoneBtn-hilir" class="zone-interactive" data-zone="hilir">
+                <path d="M435,340 L435,245 Q520,270 640,275 L640,340 Z" fill="#52796F" opacity="0.9" />
+                <!-- Sawah & Sungai Ci Karang -->
+                <path d="M445,256 L550,268 L550,280 L445,268 Z" fill="#74A57F" />
+                <path d="M560,273 Q600,273 640,278 L640,295 Q600,290 560,286 Z" fill="#38BDF8" opacity="0.85" />
+                <text x="600" y="266" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369A1">Ci Karang</text>
+                <rect x="454" y="285" width="168" height="42" rx="8" fill="#FAF8F3" fill-opacity="0.94" />
+                <text x="538" y="303" text-anchor="middle" font-size="12" font-weight="700" fill="#1B4332">3. ZONA HILIR (PROFAN)</text>
+                <text x="538" y="319" text-anchor="middle" font-size="10" fill="#52796F">Garapan Sawah &amp; Darat</text>
+              </g>
+
+              <!-- Garis pemisah elevasi -->
+              <line x1="235" y1="80" x2="235" y2="340" stroke="#FAF8F3" stroke-dasharray="4 4" stroke-width="1.5" opacity="0.7" />
+              <line x1="435" y1="140" x2="435" y2="340" stroke="#FAF8F3" stroke-dasharray="4 4" stroke-width="1.5" opacity="0.7" />
+            </svg>
+
+            <!-- Tombol cepat di bawah SVG -->
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <button data-zone="hulu" class="zone-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-forest text-parchment border-forest">
+                Zona Hulu
+              </button>
+              <button data-zone="tengah" class="zone-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5">
+                Zona Tengah
+              </button>
+              <button data-zone="hilir" class="zone-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5">
+                Zona Hilir
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel Informasi Dinamis Zona -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-forest/10 shadow-sm p-6 sm:p-7">
+            <div id="zoneBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-forest/10 text-forest mb-3">
+              Elevasi Tertinggi · Kawasan Sakral
+            </div>
+            <h3 id="zoneTitle" class="font-serif text-xl sm:text-2xl font-bold text-forest mb-2">
+              Hutan Larangan (Leuweung Tutupan &amp; Taneuh Larangan)
+            </h3>
+            <p id="zoneDesc" class="text-sm sm:text-base text-ink/80 leading-relaxed mb-5">
+              Berada di puncak dan elevasi tertinggi bukit. Kawasan ini tertutup rapat dari aktivitas eksploitasi; tidak ada warga yang boleh masuk tanpa izin Kuncen, menebang kayu, atau membuka lahan.
+            </p>
+            <div class="space-y-3 border-t border-forest/10 pt-4">
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-moss/15 text-forest flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                <p id="zonePoint1" class="text-sm text-ink/80"><strong>Fungsi Hidrologi:</strong> Menjaga tutupan vegetasi permanen (<em>canopy cover</em>) sebagai daerah resapan air hujan (<em>catchment area</em>).</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-lg bg-moss/15 text-forest flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <p id="zonePoint2" class="text-sm text-ink/80"><strong>Mitigasi Lereng:</strong> Akar pepohonan mengikat tanah di puncak lereng sehingga mencegah erosi dan banjir bandang ke permukiman di bawahnya.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 2: ANATOMI RUMAH PANGGUNG ==================== -->
+    <section id="anatomi" class="py-16 sm:py-20 border-t border-forest/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-wood">Bagian 02 · Bedah Arsitektur &amp; Material</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2 mb-3">
+            Anatomi Interaktif Rumah Panggung Kampung Dukuh
+          </h2>
+          <p class="text-ink/75 text-sm sm:text-base leading-relaxed">
+            Aturan adat (<em>awig-awig</em>) melarang penggunaan tembok bata, semen, beton, maupun atap genteng. <strong>Klik titik hotspot yang berdenyut</strong> pada ilustrasi rumah panggung untuk membandingkan perspektif adat dan geotekniknya.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Ilustrasi SVG Rumah Panggung di Atas Lereng -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-forest/10 shadow-sm p-4 sm:p-6">
+            <svg viewBox="0 0 520 380" class="w-full h-auto rounded-xl bg-gradient-to-b from-parchment to-paper" role="img" aria-label="Anatomi rumah panggung Kampung Dukuh di atas lereng">
+              <!-- Tanah Lereng Miring -->
+              <path d="M0,255 L520,335 L520,380 L0,380 Z" fill="#8D6E63" />
+              <path d="M0,255 L520,335 L520,348 L0,268 Z" fill="#52796F" />
+
+              <!-- Aliran Air Permukaan (Surface Runoff) di Kolong -->
+              <path d="M40,265 Q160,285 280,304 T480,334" fill="none" stroke="#38BDF8" stroke-width="4" stroke-dasharray="10 6" opacity="0.85" />
+              <text x="150" y="318" font-size="11" font-weight="600" fill="#FAF8F3">Aliran air larian (surface runoff) bebas mengalir</text>
+
+              <!-- Struktur Tiang Kayu Panggung (mengikuti kemiringan lereng) -->
+              <g stroke="#5C3D2E" stroke-width="8" stroke-linecap="round">
+                <line x1="145" y1="228" x2="145" y2="277" />
+                <line x1="225" y1="228" x2="225" y2="289" />
+                <line x1="305" y1="228" x2="305" y2="301" />
+                <line x1="385" y1="228" x2="385" y2="314" />
+              </g>
+              <!-- Batu tatapakan (umpak) tanpa pondasi masif -->
+              <g fill="#6B7280">
+                <ellipse cx="145" cy="279" rx="11" ry="5" />
+                <ellipse cx="225" cy="291" rx="11" ry="5" />
+                <ellipse cx="305" cy="303" rx="11" ry="5" />
+                <ellipse cx="385" cy="316" rx="11" ry="5" />
+              </g>
+
+              <!-- Balok Lantai Panggung -->
+              <rect x="125" y="218" width="280" height="12" rx="3" fill="#7C4D34" />
+
+              <!-- Dinding Bilik Bambu (Anyaman) -->
+              <rect x="135" y="135" width="260" height="83" fill="#E6CCB2" stroke="#A47148" stroke-width="2" />
+              <!-- Tekstur garis anyaman bambu halus -->
+              <g stroke="#C89B63" stroke-width="1" opacity="0.6">
+                <line x1="135" y1="155" x2="395" y2="155" />
+                <line x1="135" y1="175" x2="395" y2="175" />
+                <line x1="135" y1="195" x2="395" y2="195" />
+                <line x1="175" y1="135" x2="175" y2="218" />
+                <line x1="215" y1="135" x2="215" y2="218" />
+                <line x1="255" y1="135" x2="255" y2="218" />
+                <line x1="295" y1="135" x2="295" y2="218" />
+                <line x1="335" y1="135" x2="335" y2="218" />
+                <line x1="375" y1="135" x2="375" y2="218" />
+              </g>
+              <!-- Pintu & Jendela Kayu -->
+              <rect x="165" y="156" width="38" height="62" rx="2" fill="#8C5A3C" />
+              <rect x="245" y="158" width="44" height="34" rx="2" fill="#5C3D2E" />
+              <rect x="320" y="158" width="44" height="34" rx="2" fill="#5C3D2E" />
+
+              <!-- Atap Ijuk / Rumbia / Alang-alang -->
+              <polygon points="105,138 265,58 425,138" fill="#3B2F2F" stroke="#1F2937" stroke-width="2" />
+              <path d="M105,138 L425,138" stroke="#C89B63" stroke-width="4" />
+
+              <!-- HOTSPOT 1: ATAP IJUK -->
+              <g class="hotspot-btn cursor-pointer" data-part="atap">
+                <circle cx="265" cy="95" r="14" fill="#C89B63" class="hotspot-ring" />
+                <circle cx="265" cy="95" r="12" fill="#1B4332" stroke="#FAF8F3" stroke-width="2.5" />
+                <text x="265" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF8F3">1</text>
+              </g>
+
+              <!-- HOTSPOT 2: DINDING BILIK BAMBU -->
+              <g class="hotspot-btn cursor-pointer" data-part="dinding">
+                <circle cx="305" cy="176" r="14" fill="#C89B63" class="hotspot-ring" />
+                <circle cx="305" cy="176" r="12" fill="#1B4332" stroke="#FAF8F3" stroke-width="2.5" />
+                <text x="305" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF8F3">2</text>
+              </g>
+
+              <!-- HOTSPOT 3: KOLONG & PANGGUNG -->
+              <g class="hotspot-btn cursor-pointer" data-part="panggung">
+                <circle cx="265" cy="264" r="14" fill="#C89B63" class="hotspot-ring" />
+                <circle cx="265" cy="264" r="12" fill="#1B4332" stroke="#FAF8F3" stroke-width="2.5" />
+                <text x="265" y="268" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF8F3">3</text>
+              </g>
+
+              <!-- HOTSPOT 4: ORIENTASI & BERUNDAK -->
+              <g class="hotspot-btn cursor-pointer" data-part="orientasi">
+                <circle cx="445" cy="300" r="14" fill="#C89B63" class="hotspot-ring" />
+                <circle cx="445" cy="300" r="12" fill="#1B4332" stroke="#FAF8F3" stroke-width="2.5" />
+                <text x="445" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF8F3">4</text>
+              </g>
+            </svg>
+
+            <!-- Tombol navigasi hotspot -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+              <button data-part="atap" class="part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-forest text-parchment border-forest">1. Atap Ijuk</button>
+              <button data-part="dinding" class="part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5">2. Bilik Bambu</button>
+              <button data-part="panggung" class="part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5">3. Kolong Panggung</button>
+              <button data-part="orientasi" class="part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5">4. Sejajar Kontur</button>
+            </div>
+          </div>
+
+          <!-- Panel Detail Dual Perspektif -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-white rounded-2xl border border-forest/10 shadow-sm p-6">
+              <span id="partNumber" class="text-xs font-bold uppercase tracking-wider text-wood">Elemen 01 / 04</span>
+              <h3 id="partTitle" class="font-serif text-xl sm:text-2xl font-bold text-forest mt-1 mb-2">
+                Atap Ijuk, Daun Rumbia &amp; Alang-Alang
+              </h3>
+              <p id="partSummary" class="text-sm text-ink/75 leading-relaxed">
+                Penutup atap alami yang jauh lebih ringan dibandingkan genteng tanah liat atau dak beton, sekaligus tahan terhadap cuaca tropis bercurah hujan tinggi.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Perspektif Adat / Antropologi -->
+              <div class="bg-paper rounded-2xl border border-wood/25 p-5">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-wood mb-2">
+                  <span>Perspektif Adat / Antropologi</span>
+                </div>
+                <p id="partAdat" class="text-sm text-ink/85 leading-relaxed">
+                  Dalam <em>awig-awig</em> Kampung Dukuh, larangan memakai genteng melambangkan kesederhanaan, kesetaraan sosial, serta penolakan terhadap simbol kemewahan duniawi.
+                </p>
+              </div>
+
+              <!-- Perspektif Geografi & Geoteknik -->
+              <div class="bg-forest text-parchment rounded-2xl p-5">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-bamboo mb-2">
+                  <span>Perspektif Geografi &amp; Geoteknik</span>
+                </div>
+                <p id="partGeoteknik" class="text-sm text-parchment/90 leading-relaxed">
+                  Mengurangi beban vertikal total di atas tanah miring yang memiliki keterbatasan daya dukung mekanis (<em>bearing capacity</em>), sehingga menekan risiko pergerakan tanah.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 3: SIMULASI GEOTEKNIK LERENG ==================== -->
+    <section id="simulasi" class="py-16 sm:py-20 border-t border-forest/10 bg-paper/60">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-wood">Bagian 03 · Laboratorium Visual Interaktif</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2 mb-3">
+            Simulasi Geoteknik Lereng: Rumah Adat vs. Rumah Beton
+          </h2>
+          <p class="text-ink/75 text-sm sm:text-base leading-relaxed">
+            Uji bagaimana kombinasi <strong>tipe bangunan</strong>, <strong>intensitas curah hujan</strong>, dan <strong>kemiringan lereng</strong> memengaruhi beban statis, tegangan geser tanah (<em>shear stress</em>), serta risiko tanah longsor (<em>mass wasting</em>).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Canvas Simulasi -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-forest/10 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-semibold text-sage">Visualisasi Real-Time (Canvas Interaktif)</span>
+              <span id="simStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                STATUS: AMAN
+              </span>
+            </div>
+            <div id="canvasContainer" class="w-full h-72 sm:h-80 rounded-xl overflow-hidden bg-sky-50 border border-forest/10">
+              <canvas id="slopeCanvas" class="block w-full h-full"></canvas>
+            </div>
+            <p id="simExplanation" class="mt-4 text-sm text-ink/80 bg-parchment rounded-xl p-3.5 border border-forest/10 leading-relaxed">
+              Struktur panggung ringan dari bambu dan ijuk memberikan tekanan minimal pada lereng, sementara air hujan mengalir lancar di bawah kolong tanpa menggerus pondasi.
+            </p>
+          </div>
+
+          <!-- Panel Kontrol & Indikator -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-forest/10 shadow-sm p-6 space-y-6">
+            <!-- Toggle Tipe Bangunan -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-forest mb-2.5">
+                1. Pilih Tipe Bangunan
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btnAdat" class="px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-forest bg-forest text-parchment transition">
+                  Rumah Adat Dukuh
+                  <span class="block text-[11px] font-normal opacity-85 mt-0.5">Panggung · Bambu · Ijuk</span>
+                </button>
+                <button id="btnBeton" class="px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-forest/15 bg-parchment text-ink hover:border-forest/40 transition">
+                  Bangunan Permanen
+                  <span class="block text-[11px] font-normal text-ink/65 mt-0.5">Beton · Bata · Genteng</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Slider Curah Hujan -->
+            <div>
+              <div class="flex justify-between text-xs font-bold uppercase tracking-wider text-forest mb-2">
+                <label for="rainSlider">2. Intensitas Curah Hujan</label>
+                <span id="rainLabel" class="text-wood">Sedang (50%)</span>
+              </div>
+              <input id="rainSlider" type="range" min="10" max="100" value="50" class="w-full h-2 bg-paper rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-ink/60 mt-1">
+                <span>Rendah</span>
+                <span>Sedang</span>
+                <span>Tinggi / Ekstrem</span>
+              </div>
+            </div>
+
+            <!-- Slider Kemiringan Lereng -->
+            <div>
+              <div class="flex justify-between text-xs font-bold uppercase tracking-wider text-forest mb-2">
+                <label for="slopeSlider">3. Kemiringan Lereng</label>
+                <span id="slopeLabel" class="text-wood">25°</span>
+              </div>
+              <input id="slopeSlider" type="range" min="15" max="45" value="25" class="w-full h-2 bg-paper rounded-lg cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-ink/60 mt-1">
+                <span>15° (Landai)</span>
+                <span>30° (Curam)</span>
+                <span>45° (Sangat Curam)</span>
+              </div>
+            </div>
+
+            <!-- 3 Indikator Real-Time -->
+            <div class="border-t border-forest/10 pt-5 space-y-4">
+              <!-- Meter 1: Beban Statis -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-ink/80">Beban Statis Bangunan</span>
+                  <span id="loadVal" class="font-bold text-forest">22%</span>
+                </div>
+                <div class="w-full h-2.5 bg-paper rounded-full overflow-hidden">
+                  <div id="loadBar" class="h-full bg-moss rounded-full transition-all duration-300" style="width: 22%"></div>
+                </div>
+              </div>
+
+              <!-- Meter 2: Tegangan Geser Tanah -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-ink/80">Tegangan Geser Tanah (<em>Shear Stress</em>)</span>
+                  <span id="shearVal" class="font-bold text-forest">34%</span>
+                </div>
+                <div class="w-full h-2.5 bg-paper rounded-full overflow-hidden">
+                  <div id="shearBar" class="h-full bg-moss rounded-full transition-all duration-300" style="width: 34%"></div>
+                </div>
+              </div>
+
+              <!-- Meter 3: Risiko Longsor -->
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-ink/80">Indeks Risiko Longsor</span>
+                  <span id="riskVal" class="font-bold text-emerald-700">Aman (30%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-paper rounded-full overflow-hidden">
+                  <div id="riskBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 30%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 4: POLA PERMUKIMAN & GARIS KONTUR ==================== -->
+    <section id="kontur" class="py-16 sm:py-20 border-t border-forest/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-wood">Bagian 04 · Analisis Morfologi Permukiman</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest mt-2 mb-3">
+            Perbandingan Pola Permukiman terhadap Garis Kontur
+          </h2>
+          <p class="text-ink/75 text-sm sm:text-base leading-relaxed">
+            Penempatan rumah secara linier dan berundak sejajar garis elevasi bukan sekadar estetika, melainkan strategi untuk meminimalkan galian dan timbunan tanah (<em>cutting and filling</em>).
+          </p>
+        </div>
+
+        <!-- Toggle Mode A vs Mode B -->
+        <div class="flex flex-wrap gap-3 mb-6">
+          <button id="contourBtnA" class="px-5 py-3 rounded-xl text-sm font-semibold bg-forest text-parchment shadow-sm transition">
+            Mode A: Pola Linier Mengikuti Kontur (Kampung Dukuh)
+          </button>
+          <button id="contourBtnB" class="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-forest border border-forest/20 hover:bg-paper transition">
+            Mode B: Pola Memotong Kontur (Non-Adaptif)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Peta Kontur Top-Down SVG -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-forest/10 shadow-sm p-4 sm:p-6">
+            <svg viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-parchment border border-forest/10" role="img" aria-label="Peta kontur top-down perbandingan pola permukiman">
+              <!-- Garis Kontur Elevasi -->
+              <g fill="none" stroke="#52796F" stroke-width="1.6" opacity="0.65">
+                <path d="M-20,65 Q180,35 340,75 T580,55" />
+                <path d="M-20,125 Q180,95 340,135 T580,115" />
+                <path d="M-20,185 Q180,155 340,195 T580,175" />
+                <path d="M-20,245 Q180,215 340,255 T580,235" />
+              </g>
+              <!-- Label Elevasi -->
+              <g font-size="10" fill="#52796F" font-weight="600">
+                <text x="14" y="56">450 m</text>
+                <text x="14" y="116">425 m</text>
+                <text x="14" y="176">400 m</text>
+                <text x="14" y="236">375 m</text>
+              </g>
+
+              <!-- MODE A: LINIER SEJAJAR KONTUR -->
+              <g id="contourModeA">
+                <!-- Baris 1 mengikuti kontur 425m -->
+                <g fill="#A47148" stroke="#1B4332" stroke-width="1.8">
+                  <rect x="95" y="96" width="52" height="24" rx="3" transform="rotate(-5 121 108)" />
+                  <rect x="175" y="94" width="52" height="24" rx="3" transform="rotate(3 201 106)" />
+                  <rect x="255" y="106" width="52" height="24" rx="3" transform="rotate(9 281 118)" />
+                  <rect x="335" y="118" width="52" height="24" rx="3" transform="rotate(2 361 130)" />
+                  <rect x="415" y="114" width="52" height="24" rx="3" transform="rotate(-6 441 126)" />
+                </g>
+                <!-- Baris 2 mengikuti kontur 400m -->
+                <g fill="#A47148" stroke="#1B4332" stroke-width="1.8">
+                  <rect x="95" y="156" width="52" height="24" rx="3" transform="rotate(-5 121 168)" />
+                  <rect x="175" y="154" width="52" height="24" rx="3" transform="rotate(3 201 166)" />
+                  <rect x="255" y="166" width="52" height="24" rx="3" transform="rotate(9 281 178)" />
+                  <rect x="335" y="178" width="52" height="24" rx="3" transform="rotate(2 361 190)" />
+                  <rect x="415" y="174" width="52" height="24" rx="3" transform="rotate(-6 441 186)" />
+                </g>
+                <!-- Badge Status -->
+                <rect x="165" y="268" width="230" height="32" rx="8" fill="#1B4332" />
+                <text x="280" y="288" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF8F3">Minim Cut &amp; Fill · Lereng Stabil</text>
+              </g>
+
+              <!-- MODE B: MEMOTONG KONTUR (NON-ADAPTIF) -->
+              <g id="contourModeB" class="hidden">
+                <!-- Zona galian/timbunan merah -->
+                <rect x="170" y="65" width="220" height="180" rx="12" fill="#EF4444" fill-opacity="0.14" stroke="#DC2626" stroke-dasharray="6 4" stroke-width="2" />
+                <!-- Bangunan memotong garis kontur -->
+                <g fill="#64748B" stroke="#991B1B" stroke-width="2">
+                  <rect x="200" y="80" width="40" height="72" rx="3" />
+                  <rect x="262" y="105" width="40" height="78" rx="3" />
+                  <rect x="324" y="135" width="40" height="75" rx="3" />
+                </g>
+                <!-- Badge Status -->
+                <rect x="145" y="268" width="270" height="32" rx="8" fill="#B91C1C" />
+                <text x="280" y="288" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FAF8F3">Galian &amp; Timbunan Berat · Rawan Longsor</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Penjelasan Mode Kontur -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-forest/10 shadow-sm p-6 sm:p-7">
+            <span id="contourBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-3">
+              Adaptif · Rekayasa Spasial Tradisional
+            </span>
+            <h3 id="contourTitle" class="font-serif text-xl sm:text-2xl font-bold text-forest mb-3">
+              Pola Linier Mengikuti Garis Kontur
+            </h3>
+            <p id="contourDesc" class="text-sm sm:text-base text-ink/80 leading-relaxed mb-5">
+              Rumah-rumah di Kampung Dukuh disejajarkan mengikuti garis elevasi alami bukit secara berundak. Pola ini mempertahankan struktur asli lereng tanpa perlu meratakan tanah secara masif.
+            </p>
+            <ul id="contourPoints" class="space-y-2.5 text-sm text-ink/80 border-t border-forest/10 pt-4">
+              <li class="flex items-start gap-2.5">
+                <span class="text-moss font-bold">✓</span>
+                <span>Meminimalkan penggalian dan penimbunan tanah (<em>cutting and filling</em>).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-moss font-bold">✓</span>
+                <span>Berfungsi seperti terasering struktural yang memecah energi pergerakan massa tanah.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-moss font-bold">✓</span>
+                <span>Distribusi beban permukiman tersebar merata di sepanjang kontur.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BAGIAN 5: SIMPULAN ==================== -->
+    <section id="simpulan" class="py-16 sm:py-20 border-t border-forest/10 bg-forest text-parchment">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span class="text-xs font-bold uppercase tracking-widest text-bamboo">Bagian 05 · Simpulan Kajian</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-2 mb-5">
+          Kearifan Lokal sebagai Teknologi Sosial &amp; Mitigasi Bencana
+        </h2>
+        <p class="text-sm sm:text-base text-parchment/90 leading-relaxed max-w-3xl mx-auto mb-8">
+          Pola permukiman berundak sejajar garis kontur, bentuk rumah panggung, serta penggunaan material ringan (bambu, kayu, ijuk, rumbia) di Kampung Dukuh bukan sekadar tradisi atau simbol kesederhanaan. Secara geografis dan geoteknik, aturan adat (<em>awig-awig</em>) tersebut merupakan bentuk <strong>teknologi sosial (<em>social technology</em>)</strong> dan <strong>rekayasa spasial tradisional</strong> yang terbukti mampu mengurangi beban statis tanah, memperlancar aliran air permukaan, dan menurunkan risiko tanah longsor di wilayah perbukitan curam.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
+            <h3 class="font-serif font-bold text-bamboo text-base mb-1.5">Material Ringan</h3>
+            <p class="text-xs sm:text-sm text-parchment/85">Menjaga beban bangunan tetap di bawah daya dukung mekanis tanah lereng.</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
+            <h3 class="font-serif font-bold text-bamboo text-base mb-1.5">Struktur Panggung</h3>
+            <p class="text-xs sm:text-sm text-parchment/85">Membiarkan air larian (<em>surface runoff</em>) mengalir bebas tanpa terhalang pondasi masif.</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/15">
+            <h3 class="font-serif font-bold text-bamboo text-base mb-1.5">Sejajar Kontur</h3>
+            <p class="text-xs sm:text-sm text-parchment/85">Meminimalkan <em>cutting &amp; filling</em> sehingga kestabilan lereng alami tetap terjaga.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER AKADEMIK RESMI ==================== -->
+  <footer class="bg-ink text-parchment/80 py-12 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+        <div>
+          <h4 class="font-serif font-bold text-parchment text-base mb-2">Produk Akhir Geografi Manusia</h4>
+          <p class="text-xs leading-relaxed text-parchment/70">
+            Karya visual-interaktif berdasarkan Makalah: <em>&ldquo;Sistem Pengetahuan Masyarakat Kampung Dukuh di Kabupaten Garut dalam Pemanfaatan Sumber Daya Alam&rdquo;</em> (Rumusan Masalah No. 2).
+          </p>
+        </div>
+
+        <div>
+          <h4 class="font-serif font-bold text-parchment text-base mb-2">Disusun oleh Kelompok 3</h4>
+          <ul class="space-y-1 text-xs text-parchment/80">
+            <li>1. Muhammad Kahfi Abdul Arrasyid (2504560)</li>
+            <li>2. M. Irsyad Azizy (2501168)</li>
+            <li>3. Theresia Agustina</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-serif font-bold text-parchment text-base mb-2">Dosen Pengampu &amp; Institusi</h4>
+          <ul class="space-y-1 text-xs text-parchment/80">
+            <li>Prof. Dr. Hj. Epon Ningrum, M.Pd.</li>
+            <li>Igna Juli Triana, S.Pd., M.Pd.</li>
+            <li class="pt-1.5 text-bamboo font-medium">Prodi Survei Pemetaan dan Informasi Geografis (SPIG)</li>
+            <li>FPIPS · Universitas Pendidikan Indonesia · 2026</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT INTERAKTIVITAS ==================== -->
+  <script>
+    // ---------- 1. MOBILE MENU TOGGLE ----------
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // ---------- 2. ZONASI VERTIKAL INTERAKTIF ----------
+    const zoneData = {
+      hulu: {
+        badge: 'Elevasi Tertinggi · Kawasan Sakral',
+        title: 'Hutan Larangan (Leuweung Tutupan & Taneuh Larangan)',
+        desc: 'Berada di puncak dan elevasi tertinggi bukit. Kawasan ini tertutup rapat dari aktivitas eksploitasi; tidak ada warga yang boleh masuk tanpa izin Kuncen, menebang kayu, atau membuka lahan.',
+        p1: '<strong>Fungsi Hidrologi:</strong> Menjaga tutupan vegetasi permanen (<em>canopy cover</em>) sebagai daerah resapan air hujan (<em>catchment area</em>).',
+        p2: '<strong>Mitigasi Lereng:</strong> Akar pepohonan mengikat tanah di puncak lereng sehingga mencegah erosi dan banjir bandang ke permukiman di bawahnya.'
+      },
+      tengah: {
+        badge: 'Lereng Moderat · Kawasan Transisi / Bersih',
+        title: 'Permukiman Adat (Palemburan)',
+        desc: 'Terletak di bagian tengah bukit dengan kemiringan lereng moderat. Menjadi pusat kehidupan sosial masyarakat dengan deretan rumah panggung yang rapat, seragam, dan berundak mengikuti kontur.',
+        p1: '<strong>Adaptasi Morfologi:</strong> Rumah panggung berbahan ringan (bambu, kayu, ijuk) meminimalkan beban statis di atas tanah miring.',
+        p2: '<strong>Sistem Drainase Alami:</strong> Kolong rumah memungkinkan air hujan mengalir lancar ke bawah tanpa terhalang pondasi masif.'
+      },
+      hilir: {
+        badge: 'Kaki Bukit Landai · Kawasan Profan',
+        title: 'Pertanian & Budi Daya (Garapan Sawah & Garapan Darat)',
+        desc: 'Berada di kaki bukit yang paling landai dan berdekatan dengan aliran sungai Ci Karang. Zona ini dimanfaatkan untuk aktivitas ekonomi produktif seperti menggarap sawah, berkebun, dan beternak.',
+        p1: '<strong>Kesuburan Alami:</strong> Area kaki bukit merupakan zona pengendapan (deposisi) yang kaya unsur hara.',
+        p2: '<strong>Pengairan Gravitasi:</strong> Menerima aliran air bersih secara gravitasi dari kawasan resapan Hutan Larangan di atasnya.'
+      }
+    };
+
+    function selectZone(key) {
+      const data = zoneData[key];
+      if (!data) return;
+      document.getElementById('zoneBadge').textContent = data.badge;
+      document.getElementById('zoneTitle').textContent = data.title;
+      document.getElementById('zoneDesc').textContent = data.desc;
+      document.getElementById('zonePoint1').innerHTML = data.p1;
+      document.getElementById('zonePoint2').innerHTML = data.p2;
+
+      document.querySelectorAll('.zone-tab').forEach(btn => {
+        const active = btn.dataset.zone === key;
+        btn.className = active
+          ? 'zone-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-forest text-parchment border-forest'
+          : 'zone-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5';
+      });
+    }
+
+    document.querySelectorAll('[data-zone]').forEach(el => {
+      el.addEventListener('click', () => selectZone(el.dataset.zone));
+    });
+
+    // ---------- 3. ANATOMI RUMAH PANGGUNG INTERAKTIF ----------
+    const partData = {
+      atap: {
+        num: 'Elemen 01 / 04',
+        title: 'Atap Ijuk, Daun Rumbia & Alang-Alang',
+        summary: 'Penutup atap alami yang jauh lebih ringan dibandingkan genteng tanah liat atau dak beton, sekaligus tahan terhadap cuaca tropis bercurah hujan tinggi.',
+        adat: 'Dalam awig-awig Kampung Dukuh, larangan memakai genteng melambangkan kesederhanaan, kesetaraan sosial, serta penolakan terhadap simbol kemewahan duniawi.',
+        geo: 'Mengurangi beban vertikal total di atas tanah miring yang memiliki keterbatasan daya dukung mekanis (bearing capacity), sehingga menekan risiko pergerakan tanah.'
+      },
+      dinding: {
+        num: 'Elemen 02 / 04',
+        title: 'Dinding Bilik Bambu',
+        summary: 'Anyaman bilik bambu bersifat ringan, lentur, dan mudah diperbaiki menggunakan sumber daya lokal yang tersedia secara berkelanjutan.',
+        adat: 'Masyarakat dilarang membangun tembok bata, semen, atau beton agar tetap menjaga keselarasan dengan alam dan tradisi leluhur (karuhun).',
+        geo: 'Beban statis bangunan jauh lebih kecil dibanding tembok bata/beton, sehingga tidak memicu lonjakan tegangan geser tanah (shear stress) saat tanah jenuh air.'
+      },
+      panggung: {
+        num: 'Elemen 03 / 04',
+        title: 'Struktur Panggung & Kolong (Tiang Kayu)',
+        summary: 'Rumah ditopang tiang kayu di atas batu tatapakan (umpak) tanpa pondasi beton yang tertanam masif ke dalam tanah.',
+        adat: 'Bentuk rumah panggung merupakan warisan arsitektur Sunda buhun yang menjaga kebersihan dan kesucian ruang tinggal dari kelembapan tanah.',
+        geo: 'Mencegah kelembapan sekaligus membiarkan air larian permukaan (surface runoff) mengalir bebas di bawah kolong tanpa menggerus atau membendung tanah lereng.'
+      },
+      orientasi: {
+        num: 'Elemen 04 / 04',
+        title: 'Orientasi Seragam & Berundak Sejajar Kontur',
+        summary: 'Seluruh rumah menghadap ke arah yang sama dan ditata secara linier berundak mengikuti garis elevasi alami perbukitan.',
+        adat: 'Keseragaman arah hadap dan tata letak mencerminkan keteraturan sosial, kekompakan komunitas, serta kepatuhan terhadap aturan adat.',
+        geo: 'Meminimalkan penggalian dan penimbunan tanah (cutting and filling), serta bekerja layaknya terasering struktural pemecah energi pergerakan tanah.'
+      }
+    };
+
+    function selectPart(key) {
+      const data = partData[key];
+      if (!data) return;
+      document.getElementById('partNumber').textContent = data.num;
+      document.getElementById('partTitle').textContent = data.title;
+      document.getElementById('partSummary').textContent = data.summary;
+      document.getElementById('partAdat').textContent = data.adat;
+      document.getElementById('partGeoteknik').textContent = data.geo;
+
+      document.querySelectorAll('.part-tab').forEach(btn => {
+        const active = btn.dataset.part === key;
+        btn.className = active
+          ? 'part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-forest text-parchment border-forest'
+          : 'part-tab px-2.5 py-2 rounded-xl text-xs font-semibold border transition bg-parchment text-forest border-forest/20 hover:bg-forest/5';
+      });
+    }
+
+    document.querySelectorAll('[data-part]').forEach(el => {
+      el.addEventListener('click', () => selectPart(el.dataset.part));
+    });
+
+    // ---------- 4. SIMULASI INTERAKTIF GEOTEKNIK LERENG (CANVAS) ----------
+    const canvas = document.getElementById('slopeCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    let simState = {
+      type: 'adat', // 'adat' | 'beton'
+      rain: 50,     // 10 - 100
+      slope: 25,    // 15 - 45 derajat
+      risk: 30
+    };
+
+    // Partikel hujan & aliran air
+    let raindrops = [];
+    let runoffOffset = 0;
+
+    function resizeCanvas() {
+      const rect = container.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      initRain();
+    }
+
+    function initRain() {
+      raindrops = [];
+      for (let i = 0; i < 120; i++) {
+        raindrops.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          len: 8 + Math.random() * 10,
+          speed: 4 + Math.random() * 4
+        });
+      }
+    }
+
+    function updateSimulationMetrics() {
+      const isBeton = simState.type === 'beton';
+      // Beban Statis (%)
+      const staticLoad = isBeton ? 88 : 22;
+      // Tegangan Geser Tanah (Shear Stress) dipengaruhi beban + hujan + kemiringan
+      const slopeFactor = (simState.slope - 15) / 30; // 0 .. 1
+      const rainFactor = simState.rain / 100;         // 0.1 .. 1
+      let shear = (staticLoad * 0.45) + (slopeFactor * 35) + (rainFactor * (isBeton ? 32 : 16));
+      shear = Math.min(100, Math.max(10, Math.round(shear)));
+
+      // Risiko Longsor
+      let risk = Math.round(shear * (isBeton ? 1.05 : 0.72));
+      risk = Math.min(100, Math.max(8, risk));
+      simState.risk = risk;
+
+      // Update label slider
+      const rainText = simState.rain < 35 ? 'Rendah' : simState.rain < 70 ? 'Sedang' : 'Tinggi/Ekstrem';
+      document.getElementById('rainLabel').textContent = `${rainText} (${simState.rain}%)`;
+      document.getElementById('slopeLabel').textContent = `${simState.slope}°`;
+
+      // Update progress bars
+      document.getElementById('loadVal').textContent = `${staticLoad}%`;
+      const loadBar = document.getElementById('loadBar');
+      loadBar.style.width = `${staticLoad}%`;
+      loadBar.className = `h-full rounded-full transition-all duration-300 ${isBeton ? 'bg-red-600' : 'bg-moss'}`;
+
+      document.getElementById('shearVal').textContent = `${shear}%`;
+      const shearBar = document.getElementById('shearBar');
+      shearBar.style.width = `${shear}%`;
+      shearBar.className = `h-full rounded-full transition-all duration-300 ${shear >= 70 ? 'bg-red-600' : shear >= 45 ? 'bg-amber-500' : 'bg-moss'}`;
+
+      const riskBar = document.getElementById('riskBar');
+      const riskVal = document.getElementById('riskVal');
+      const badge = document.getElementById('simStatusBadge');
+      const exp = document.getElementById('simExplanation');
+
+      riskBar.style.width = `${risk}%`;
+
+      if (risk < 45) {
+        riskBar.className = 'h-full bg-emerald-600 rounded-full transition-all duration-300';
+        riskVal.className = 'font-bold text-emerald-700';
+        riskVal.textContent = `Aman (${risk}%)`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        badge.textContent = 'STATUS: AMAN';
+        exp.textContent = isBeton
+          ? 'Pada lereng yang relatif landai dan hujan rendah, bangunan permanen masih tertahan, namun beban statis tetap tinggi.'
+          : 'Struktur panggung ringan dari bambu dan ijuk memberikan tekanan minimal pada lereng, sementara air hujan mengalir lancar di bawah kolong.';
+      } else if (risk < 72) {
+        riskBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        riskVal.className = 'font-bold text-amber-700';
+        riskVal.textContent = `Waspada (${risk}%)`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+        badge.textContent = 'STATUS: WASPADA';
+        exp.textContent = isBeton
+          ? 'Air hujan mulai tertahan di sekitar pondasi masif dan meresap ke tanah, meningkatkan tegangan geser pada lereng.'
+          : 'Curah hujan tinggi dan lereng curam meningkatkan tekanan tanah, namun material ringan dan kolong panggung membantu meredam risiko longsor.';
+      } else {
+        riskBar.className = 'h-full bg-red-600 rounded-full transition-all duration-300';
+        riskVal.className = 'font-bold text-red-700';
+        riskVal.textContent = `Kritis (${risk}%)`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+        badge.textContent = 'STATUS: KRITIS (RAWAN LONGSOR)';
+        exp.textContent = 'PERINGATAN: Kombinasi beban berat beton/bata, hujan deras, dan lereng curam melampaui daya dukung tanah (bearing capacity), memicu retakan dan pergerakan massa tanah (mass wasting)!';
+      }
+    }
+
+    function drawSimulation() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Latar belakang langit berubah lebih mendung saat hujan tinggi
+      const skyDark = Math.floor((simState.rain / 100) * 45);
+      ctx.fillStyle = `rgb(${232 - skyDark}, ${244 - skyDark}, ${252 - skyDark})`;
+      ctx.fillRect(0, 0, w, h);
+
+      // Hitung geometri lereng berdasarkan sudut (15° - 45°)
+      const rad = (simState.slope * Math.PI) / 180;
+      const slopeRise = Math.tan(rad) * (w * 0.55);
+      const yLeft = Math.max(h * 0.25, h * 0.78 - slopeRise * 0.65);
+      const yRight = Math.min(h * 0.92, yLeft + slopeRise * 0.65);
+
+      // Efek getaran halus jika status kritis
+      const shakeX = simState.risk >= 72 ? (Math.random() - 0.5) * 2.5 : 0;
+      const shakeY = simState.risk >= 72 ? (Math.random() - 0.5) * 1.5 : 0;
+
+      // Gambar Tanah Lereng
+      ctx.beginPath();
+      ctx.moveTo(0, yLeft);
+      ctx.lineTo(w, yRight);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fillStyle = simState.risk >= 72 ? '#7C5446' : '#8D6E63';
+      ctx.fill();
+
+      // Lapisan rumput atas
+      ctx.beginPath();
+      ctx.moveTo(0, yLeft);
+      ctx.lineTo(w, yRight);
+      ctx.lineTo(w, yRight + 10);
+      ctx.lineTo(0, yLeft + 10);
+      ctx.closePath();
+      ctx.fillStyle = '#52796F';
+      ctx.fill();
+
+      // Titik tengah rumah di atas lereng
+      const houseX = w * 0.48 + shakeX;
+      const t = 0.48;
+      const groundY = yLeft + (yRight - yLeft) * t + shakeY;
+
+      if (simState.type === 'adat') {
+        // --- GAMBAR RUMAH ADAT KAMPUNG DUKUH (PANGGUNG) ---
+        const houseW = 104;
+        const houseH = 44;
+        const floorY = groundY - 26;
+
+        // Tiang kayu mengikuti kemiringan
+        ctx.strokeStyle = '#5C3D2E';
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 4; i++) {
+          const px = houseX - houseW / 2 + 10 + i * 28;
+          const pt = px / w;
+          const pyGround = yLeft + (yRight - yLeft) * pt;
+          ctx.beginPath();
+          ctx.moveTo(px, floorY);
+          ctx.lineTo(px, pyGround + 2);
+          ctx.stroke();
+        }
+
+        // Dinding bilik bambu
+        ctx.fillStyle = '#E6CCB2';
+        ctx.strokeStyle = '#A47148';
+        ctx.lineWidth = 2;
+        ctx.fillRect(houseX - houseW / 2, floorY - houseH, houseW, houseH);
+        ctx.strokeRect(houseX - houseW / 2, floorY - houseH, houseW, houseH);
+
+        // Atap ijuk
+        ctx.beginPath();
+        ctx.moveTo(houseX - houseW / 2 - 12, floorY - houseH + 2);
+        ctx.lineTo(houseX, floorY - houseH - 34);
+        ctx.lineTo(houseX + houseW / 2 + 12, floorY - houseH + 2);
+        ctx.closePath();
+        ctx.fillStyle = '#3B2F2F';
+        ctx.fill();
+
+        // Animasi aliran air lancar di bawah kolong
+        ctx.save();
+        ctx.strokeStyle = '#0EA5E9';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -runoffOffset;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.15, yLeft + (yRight - yLeft) * 0.15 - 2);
+        ctx.lineTo(w * 0.85, yLeft + (yRight - yLeft) * 0.85 - 2);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        // --- GAMBAR BANGUNAN PERMANEN (BETON & PONDASI MASIF) ---
+        const houseW = 112;
+        const houseH = 56;
+        const baseY = groundY + 6;
+
+        // Pondasi masif tertanam (memotong lereng)
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(houseX - houseW / 2 - 4, baseY - 8, houseW + 8, 28);
+
+        // Tembok bata/beton
+        ctx.fillStyle = '#CBD5E1';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.fillRect(houseX - houseW / 2, baseY - houseH - 6, houseW, houseH);
+        ctx.strokeRect(houseX - houseW / 2, baseY - houseH - 6, houseW, houseH);
+
+        // Atap genteng berat
+        ctx.beginPath();
+        ctx.moveTo(houseX - houseW / 2 - 10, baseY - houseH - 4);
+        ctx.lineTo(houseX, baseY - houseH - 38);
+        ctx.lineTo(houseX + houseW / 2 + 10, baseY - houseH - 4);
+        ctx.closePath();
+        ctx.fillStyle = '#9A3412';
+        ctx.fill();
+
+        // Genangan air tertahan di sisi atas pondasi masif
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(houseX - houseW / 2 - 14, baseY - 8, 18, 6, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Gambar retakan tanah jika risiko >= 65
+      if (simState.risk >= 65) {
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(houseX + 45, groundY + 12);
+        ctx.lineTo(houseX + 60, groundY + 30);
+        ctx.lineTo(houseX + 52, groundY + 48);
+        ctx.lineTo(houseX + 74, groundY + 65);
+        ctx.stroke();
+      }
+
+      // Gambar Hujan
+      const activeDrops = Math.floor((simState.rain / 100) * raindrops.length);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < activeDrops; i++) {
+        const d = raindrops[i];
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x - 2, d.y + d.len);
+        ctx.stroke();
+
+        d.y += d.speed + (simState.rain / 25);
+        d.x -= 0.8;
+        if (d.y > h) {
+          d.y = -10;
+          d.x = Math.random() * w;
+        }
+      }
+
+      runoffOffset += 0.6 + (simState.rain / 40);
+      requestAnimationFrame(drawSimulation);
+    }
+
+    // Event listener kontrol simulasi
+    const btnAdat = document.getElementById('btnAdat');
+    const btnBeton = document.getElementById('btnBeton');
+
+    btnAdat.addEventListener('click', () => {
+      simState.type = 'adat';
+      btnAdat.className = 'px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-forest bg-forest text-parchment transition';
+      btnBeton.className = 'px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-forest/15 bg-parchment text-ink hover:border-forest/40 transition';
+      updateSimulationMetrics();
+    });
+
+    btnBeton.addEventListener('click', () => {
+      simState.type = 'beton';
+      btnBeton.className = 'px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-red-700 bg-red-700 text-parchment transition';
+      btnAdat.className = 'px-3.5 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border-2 border-forest/15 bg-parchment text-ink hover:border-forest/40 transition';
+      updateSimulationMetrics();
+    });
+
+    document.getElementById('rainSlider').addEventListener('input', e => {
+      simState.rain = Number(e.target.value);
+      updateSimulationMetrics();
+    });
+
+    document.getElementById('slopeSlider').addEventListener('input', e => {
+      simState.slope = Number(e.target.value);
+      updateSimulationMetrics();
+    });
+
+    // ---------- 5. PERBANDINGAN POLA KONTUR (MODE A VS MODE B) ----------
+    const contourBtnA = document.getElementById('contourBtnA');
+    const contourBtnB = document.getElementById('contourBtnB');
+    const contourModeA = document.getElementById('contourModeA');
+    const contourModeB = document.getElementById('contourModeB');
+
+    contourBtnA.addEventListener('click', () => {
+      contourModeA.classList.remove('hidden');
+      contourModeB.classList.add('hidden');
+      contourBtnA.className = 'px-5 py-3 rounded-xl text-sm font-semibold bg-forest text-parchment shadow-sm transition';
+      contourBtnB.className = 'px-5 py-3 rounded-xl text-sm font-semibold bg-white text-forest border border-forest/20 hover:bg-paper transition';
+      document.getElementById('contourBadge').className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 mb-3';
+      document.getElementById('contourBadge').textContent = 'Adaptif · Rekayasa Spasial Tradisional';
+      document.getElementById('contourTitle').textContent = 'Pola Linier Mengikuti Garis Kontur';
+      document.getElementById('contourDesc').textContent = 'Rumah-rumah di Kampung Dukuh disejajarkan mengikuti garis elevasi alami bukit secara berundak. Pola ini mempertahankan struktur asli lereng tanpa perlu meratakan tanah secara masif.';
+      document.getElementById('contourPoints').innerHTML = `
+        <li class="flex items-start gap-2.5"><span class="text-moss font-bold">✓</span><span>Meminimalkan penggalian dan penimbunan tanah (<em>cutting and filling</em>).</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-moss font-bold">✓</span><span>Berfungsi seperti terasering struktural yang memecah energi pergerakan massa tanah.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-moss font-bold">✓</span><span>Distribusi beban permukiman tersebar merata di sepanjang kontur.</span></li>
+      `;
+    });
+
+    contourBtnB.addEventListener('click', () => {
+      contourModeA.classList.add('hidden');
+      contourModeB.classList.remove('hidden');
+      contourBtnB.className = 'px-5 py-3 rounded-xl text-sm font-semibold bg-red-700 text-parchment shadow-sm transition';
+      contourBtnA.className = 'px-5 py-3 rounded-xl text-sm font-semibold bg-white text-forest border border-forest/20 hover:bg-paper transition';
+      document.getElementById('contourBadge').className = 'inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-100 text-red-800 mb-3';
+      document.getElementById('contourBadge').textContent = 'Non-Adaptif · Berisiko Tinggi';
+      document.getElementById('contourTitle').textContent = 'Pola Memotong Garis Kontur';
+      document.getElementById('contourDesc').textContent = 'Pembangunan yang memotong garis kontur memaksa dilakukannya pemotongan bukit dan penimbunan tanah secara masif agar permukaan menjadi rata.';
+      document.getElementById('contourPoints').innerHTML = `
+        <li class="flex items-start gap-2.5"><span class="text-red-600 font-bold">✕</span><span>Membutuhkan <em>cutting and filling</em> berat yang merusak ikatan alami tanah lereng.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-red-600 font-bold">✕</span><span>Memutus kestabilan profil lereng dan menciptakan bidang gelincir baru.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-red-600 font-bold">✕</span><span>Sangat rentan mengalami tanah longsor saat curah hujan tinggi.</span></li>
+      `;
+    });
+
+    // Inisialisasi saat halaman dimuat & resize
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      updateSimulationMetrics();
+      drawSimulation();
+    };
+  </script>
+</body>
+</html>
